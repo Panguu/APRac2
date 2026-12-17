@@ -6,12 +6,13 @@ import zipfile
 from importlib.resources import files
 from pathlib import Path
 
+from rule_builder.rules import Has, Rule, HasAll, And
 from worlds.LauncherComponents import Component, SuffixIdentifier, Type, components, launch_subprocess
 import settings
 from worlds.AutoWorld import World, WebWorld
 from BaseClasses import Item, Tutorial, ItemClassification
 
-from .Rac2Options import VictoryConditions
+from .Rac2Options import VictoryConditions, rac2_option_groups
 from . import ItemPool
 from .data import Items, Locations, Planets
 from .data.Items import EquipmentData
@@ -77,6 +78,7 @@ class Rac2Web(WebWorld):
         "setup/en",
         ["evilwb"]
     )]
+    option_groups = rac2_option_groups
 
 
 class Rac2Item(Item):
@@ -114,30 +116,29 @@ class Rac2World(World):
     def generate_early(self) -> None:
         # implement .yaml-less Universal Tracker support
         if getattr(self.multiworld, "generation_is_fake", False):
-            if hasattr(self.multiworld, "re_gen_passthrough"):
-                re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough")
+            re_gen_passthrough = getattr(self.multiworld, "re_gen_passthrough", {})
 
-                if "Ratchet & Clank 2" in re_gen_passthrough:
-                    slot_data = re_gen_passthrough["Ratchet & Clank 2"]
-                    self.options.death_link.value = slot_data["death_link"]
-                    self.options.starting_weapons.value = slot_data["starting_weapons"]
-                    self.options.randomize_megacorp_vendor.value = slot_data["randomize_megacorp_vendor"]
-                    self.options.randomize_gadgetron_vendor.value = slot_data["randomize_gadgetron_vendor"]
-                    self.options.exclude_very_expensive_items.value = slot_data["exclude_very_expensive_items"]
-                    self.options.skip_wupash_nebula.value = slot_data["skip_wupash_nebula"]
-                    self.options.enable_bolt_multiplier.value = slot_data["enable_bolt_multiplier"]
-                    self.options.no_revisit_reward_change.value = slot_data["no_revisit_reward_change"]
-                    self.options.no_kill_reward_degradation.value = slot_data["no_kill_reward_degradation"]
-                    self.options.free_challenge_selection.value = slot_data["free_challenge_selection"]
-                    self.options.nanotech_xp_multiplier.value = slot_data["nanotech_xp_multiplier"]
-                    self.options.weapon_xp_multiplier.value = slot_data["weapon_xp_multiplier"]
-                    self.options.extra_spaceship_challenge_locations.value = slot_data["extra_spaceship_challenge_locations"]
-                    self.options.extra_arena_challenge_locations.value = slot_data["extra_arena_challenge_locations"]
-                    self.options.extra_hoverbike_race_locations.value = slot_data["extra_hoverbike_race_locations"]
-                    self.options.extend_weapon_progression.value = slot_data["extend_weapon_progression"]
-                    self.options.glitch_logic_difficulty.value = slot_data["glitch_logic_difficulty"]
-                    self.options.victory_conditions.value = slot_data["victory_conditions"]
-                    self.options.startable_coords.value = slot_data["startable_coords"]
+            if "Ratchet & Clank 2" in re_gen_passthrough:
+                slot_data = re_gen_passthrough["Ratchet & Clank 2"]
+                self.options.death_link.value = slot_data["death_link"]
+                self.options.starting_weapons.value = slot_data["starting_weapons"]
+                self.options.randomize_megacorp_vendor.value = slot_data["randomize_megacorp_vendor"]
+                self.options.randomize_gadgetron_vendor.value = slot_data["randomize_gadgetron_vendor"]
+                self.options.exclude_very_expensive_items.value = slot_data["exclude_very_expensive_items"]
+                self.options.skip_wupash_nebula.value = slot_data["skip_wupash_nebula"]
+                self.options.enable_bolt_multiplier.value = slot_data["enable_bolt_multiplier"]
+                self.options.no_revisit_reward_change.value = slot_data["no_revisit_reward_change"]
+                self.options.no_kill_reward_degradation.value = slot_data["no_kill_reward_degradation"]
+                self.options.free_challenge_selection.value = slot_data["free_challenge_selection"]
+                self.options.nanotech_xp_multiplier.value = slot_data["nanotech_xp_multiplier"]
+                self.options.weapon_xp_multiplier.value = slot_data["weapon_xp_multiplier"]
+                self.options.extra_spaceship_challenge_locations.value = slot_data["extra_spaceship_challenge_locations"]
+                self.options.extra_arena_challenge_locations.value = slot_data["extra_arena_challenge_locations"]
+                self.options.extra_hoverbike_race_locations.value = slot_data["extra_hoverbike_race_locations"]
+                self.options.extend_weapon_progression.value = slot_data["extend_weapon_progression"]
+                self.options.glitch_logic_difficulty.value = slot_data["glitch_logic_difficulty"]
+                self.options.victory_conditions.value = slot_data["victory_conditions"]
+                self.options.startable_coords.value = slot_data["startable_coords"]
             return
 
     def get_filler_item_name(self) -> str:
@@ -180,24 +181,20 @@ class Rac2World(World):
 
         self.multiworld.itempool += items_to_add
 
-    def get_mutated_protopet_victory_condition(self) -> Any:
+    def get_mutated_protopet_victory_condition(self) -> Rule:
         location_name = Locations.YEEDIL_DEFEAT_MUTATED_PROTOPET.name
         boss_location = self.multiworld.get_location(location_name, self.player)
         boss_location.place_locked_item(self.create_event(location_name))
-        return lambda state, p=self.player, ev=location_name: state.has(ev, p)
+        return Has(location_name)
 
-    def get_all_platinum_bolts_victory_condition(self) -> Any:
-        return lambda state: state.has(Items.PLATINUM_BOLT.name, self.player, 40)
+    def get_all_platinum_bolts_victory_condition(self) -> Rule:
+        return Has(Items.PLATINUM_BOLT.name, 40)
 
-    def get_all_weapons_victory_condition(self) -> Any:
-        return lambda state: all(
-            state.has(item.name, self.player) for item in Items.LV1_WEAPONS
-        )
+    def get_all_weapons_victory_condition(self) -> Rule:
+        return HasAll(*(item.name for item in Items.LV1_WEAPONS))
 
-    def get_all_gadgets_victory_condition(self) -> Any:
-        return lambda state: all(
-            state.has(item.name, self.player) for item in Items.EQUIPMENT
-        )
+    def get_all_gadgets_victory_condition(self) -> Rule:
+        return HasAll(*(item.name for item in Items.EQUIPMENT))
 
     def set_rules(self) -> None:
         goals_options = self.options.victory_conditions
@@ -216,11 +213,9 @@ class Rac2World(World):
         if not goals:
             boss_location = self.multiworld.get_location(Locations.YEEDIL_DEFEAT_MUTATED_PROTOPET.name, self.player)
             boss_location.place_locked_item(self.create_event("Victory"))
-            self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
+            self.set_completion_rule(Has("Victory"))
         else:
-            self.multiworld.completion_condition[self.player] = lambda state: all(
-                check(state) for check in goals
-            )
+            self.set_completion_rule(And(*goals))
 
     def generate_output(self, output_directory: str) -> None:
         aprac2 = Rac2ProcedurePatch(player=self.player, player_name=self.multiworld.get_player_name(self.player))
