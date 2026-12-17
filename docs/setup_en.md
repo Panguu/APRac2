@@ -6,7 +6,7 @@ This guide is meant to help you get up and running with Ratchet & Clank 2 in you
 
 The following are required in order to play Ratchet & Clank 2 in Archipelago
 
-- Installed [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) v0.5.0 or higher.\
+- Installed [Archipelago](https://github.com/ArchipelagoMW/Archipelago/releases) v0.6.7 or higher.\
    **Make sure to install the Generator if you intend to generate multiworlds.**
 - The latest version of the [Ratchet & Clank 2 apworld](https://github.com/evilwb/APRac2/releases).
 - [PCSX2 Emulator](https://pcsx2.net/downloads/). Must be v1.7 or higher for the required PINE support.
