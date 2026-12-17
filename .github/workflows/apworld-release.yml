@@ -492,7 +492,8 @@ jobs:
             --exclude='.pytest_cache/' \
             --exclude='__pycache__/' \
             --exclude='*.pyc' \
-             --exclude='*.md' \
+            --include='/docs/***' \
+            --exclude='*.md' \
             "$SOURCE_DIR/" \
             "$DESTINATION/"
 
