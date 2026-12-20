@@ -1,7 +1,7 @@
 from rule_builder.options import OptionFilter
-from rule_builder.rules import Has, HasAny
+from rule_builder.rules import Has, HasAll, HasAny
 from .data import Items
-from .Rac2Options import RandomizeMegacorpVendor, GlitchLogicDifficulty
+from .Rac2Options import ExtendWeaponProgression, RandomizeMegacorpVendor, GlitchLogicDifficulty
 
 # Glitch logic constants
 GLITCH_LOGIC_BEGINNER = 0
@@ -41,14 +41,18 @@ can_long_range_attack = HasAny(Items.LANCER.name, Items.PULSE_RIFLE.name)
 can_box_break = Has(Items.BOX_BREAKER.name)
 can_sheepinate = Has(Items.SHEEPINATOR.name)
 can_rac_1_weapons = HasAny(Items.BOMB_GLOVE.name, Items.TESLA_CLAW.name, Items.VISIBOMB_GUN.name, Items.WALLOPER.name)
+can_reach_good_exp_planets = HasAny(Items.YEEDIL_COORDS.name, Items.TABORA_COORDS.name, Items.GRELBIN_COORDS.name, Items.DOBBO_COORDS.name, Items.DAMOSEL_COORDS.name, Items.JOBA_COORDS.name)
+can_reach_ship_level = HasAny(Items.FELTZIN_SYSTEM_COORDS.name, Items.HRUGIS_CLOUD_COORDS.name, Items.GORN_COORDS.name)
 has_qwark_statuette = Has(Items.QWARK_STATUETTE.name)
 has_hypnomatic_parts = Has(Items.HYPNOMATIC_PART.name, 3)
+has_every_weapon = HasAll(*(weapon.name for weapon in Items.LV1_WEAPONS))
+has_every_nanotech_upgrade = Has(Items.NANOTECH_BOOST.name, count=Items.NANOTECH_BOOST.max_capacity)
 
 # Global locations
-# these skill points are global locations they are commented out simply as i cant figure out what their logic should be
-# skillpoint_nano_to_the_max_rule = True_() - i think this should be planet based amt of planets 
-# skillpoint_weapon_envy_rule = True_() - this is just owning every weapon at max level and all upgrades
-# skillpoint_nice_ride_rule = True_() - just owning a ship level makes this possible
+skillpoint_nano_to_the_max_rule = has_every_nanotech_upgrade & can_reach_good_exp_planets
+skillpoint_weapon_envy_rule = can_reach_good_exp_planets & has_every_weapon
+skillpoint_nice_ride_rule = can_reach_ship_level
+
 # Oozla
 oozla_end_store_cutscene_rule = can_dynamo | glitch_logic_ge_hard
 oozla_tractor_puzzle_pb_rule = can_tractor | glitch_logic_ge_medium

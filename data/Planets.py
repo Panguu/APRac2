@@ -239,7 +239,11 @@ YEEDIL = PlanetData("Yeedil", 20, [
 ])
 DOBBO_ORBIT = PlanetData("Dobbo Orbit", 22)
 DAMOSEL_ORBIT = PlanetData("Damosel Orbit", 23)
-SHIP_SHACK = PlanetData("Ship Shack", 24)
+SHIP_SHACK = PlanetData("Ship Shack", 24, [
+    SLIMS_SHACK_SKILLPOINT_NANO_TO_THE_MAX,
+    SLIMS_SHACK_SKILLPOINT_WEAPON_ENVY,
+    SLIMS_SHACK_SKILLPOINT_NICE_RIDE
+])
 WUPASH_NEBULA = PlanetData("Wupash Nebula", 25)
 JAMMING_ARRAY = PlanetData("Jamming Array", 26)
 INSOMNIAC_MUSEUM = PlanetData("Insomniac Museum", 30)
@@ -265,6 +269,7 @@ LOGIC_PLANETS: Sequence[PlanetData] = [
     DAMOSEL,
     GRELBIN,
     YEEDIL,
+    SHIP_SHACK,
 ]
 
 ALL_LOCATIONS: Sequence[LocationData] = [

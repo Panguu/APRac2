@@ -110,10 +110,14 @@ class ExtraHoverbikeRaceLocations(Toggle):
     reward. If enabled, this option makes all hoverbike races reward an item on first completion."""
     display_name = "Extra Hoverbike Race Locations"
 
-class SkillPointLocations(Toggle):
-    """Adds Skill Points as locations"""
+class SkillPointLocations(Choice):
+    """Adds Skill Points as locations, extended is to include all skill points in the game 
+    while default excludes Nano to the Max, Weapon Envy, and Nice Ride."""
     display_name = "Skill Point Locations"
-    default = False
+    option_off = 0
+    option_default = 1
+    option_extended = 2
+    default = 0
 
 class ExtendWeaponProgression(Toggle):
     """If enabled, make all weapon tiers obtainable through weapon experience. This means LV2 (orange) weapons can
